@@ -58,6 +58,12 @@ target 'IssieSays' do
       # :ccache_enabled => true
     )
 
+    # Swift explicit modules parse C++ headers for the SDK's iOS version instead of our deployment
+    # target, so Nitro's Swift code links libc++ symbols missing below iOS 18 -> dyld crash at launch.
+    installer.pods_project.build_configurations.each do |build_configuration|
+      build_configuration.build_settings['SWIFT_ENABLE_EXPLICIT_MODULES'] = 'NO'
+    end
+
     # Xcode rejects pods (including their privacy bundles) targeting below its minimum.
     # Raise only those, up to the app's own deployment target.
     installer.pods_project.targets.each do |target|
